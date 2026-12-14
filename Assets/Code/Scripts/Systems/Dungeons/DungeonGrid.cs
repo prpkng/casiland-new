@@ -6,7 +6,7 @@ namespace Systems.Dungeons
     [System.Serializable]
     public class DungeonGrid
     {
-        public const int GridSize = 10;
+        public const int GridSize = 16;
         public const int GridSizeSqr = GridSize*GridSize;
 
         [SerializeField]

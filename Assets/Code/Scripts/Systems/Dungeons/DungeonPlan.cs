@@ -6,6 +6,6 @@ namespace Systems.Dungeons
     public class DungeonPlan
     {
         public DungeonGrid occupancyGrid = new();
-        public List<RoomPlan> rooms = new List<RoomPlan>();
+        public List<RoomPlan> rooms = new();
     }
 }
