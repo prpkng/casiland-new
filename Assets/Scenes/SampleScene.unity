@@ -166,7 +166,7 @@ MonoBehaviour:
   largeRoomCreationChance: 0.3
   minRooms: 7
   maxRooms: 15
-  seed: 31023
+  seed: 43410
   dungeonPlan:
     occupancyGrid:
       gridData: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffi
@@ -180,14 +180,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: abc24f16cdfdd6441b251bdb5ec98109, type: 2}
   - {fileID: 11400000, guid: ae5e1314803eba944b08eb385a22987c, type: 2}
   cellSize: 1
-  cellPrefab: {fileID: 5845301356281139772, guid: 0246f25c3a8664f49a82a9393cb07ddc, type: 3}
-  bossRoomSprite: {fileID: 1487562514, guid: 41a76cf58f06fdb4a87983bba84a5376, type: 3}
-  shopRoomSprite: {fileID: -1821730347, guid: 41a76cf58f06fdb4a87983bba84a5376, type: 3}
-  itemRoomSprite: {fileID: 1611554637, guid: 41a76cf58f06fdb4a87983bba84a5376, type: 3}
-  largeQuadRoom: {fileID: 1276716703, guid: 66745b30b8c109145bb822e24537cd79, type: 3}
-  horizontalRoom: {fileID: -1741551327, guid: 66745b30b8c109145bb822e24537cd79, type: 3}
-  verticalRoom: {fileID: -244029318, guid: 66745b30b8c109145bb822e24537cd79, type: 3}
-  lShapedRoom: {fileID: 609750705, guid: 66745b30b8c109145bb822e24537cd79, type: 3}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -269,7 +261,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0.101960786, g: 0.09411765, b: 0.16862746, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0

@@ -1,12 +1,12 @@
 ﻿using System.Collections.Generic;
+using Systems.Dungeons;
 using UnityEngine;
 
 namespace Code.Scripts.Systems.Dungeons
 {
     public class Cell : MonoBehaviour
     {
-        public int index;
-        public int value;
+        public RoomPlan roomPlan;
         public LargeRoomShape customRoomShape;
         
         [SerializeField] private SpriteRenderer iconRenderer;
@@ -21,7 +21,7 @@ namespace Code.Scripts.Systems.Dungeons
         {
             // Sort the connections so that we start at the top-left-most
             connectedCells.Sort();
-            index = connectedCells[0];
+            int index = connectedCells[0];
             
             // ⌈-shaped room, +1 means right and +10 means down
             if (connectedCells.Contains(index + 1) && connectedCells.Contains(index + 10))

@@ -24,15 +24,13 @@ namespace Code.Scripts.Systems.Dungeons
         public Sprite roomSprite;
         public float roomSpriteRotation = 0f;
 
-        public List<SerializableListHolder<int>> computedShapeIndices = new();
+        public List<SerializableListHolder<Vector2Int>> computedShapeOffsets = new();
 
 
         private void OnValidate() { ComputeShapeIndices(); }
 
         public void ComputeShapeIndices()
         {
-            computedShapeIndices.Clear();
-
             var allOffsets = new List<Vector2Int[]>();
 
             for (int i = 0; i < roomCells.Length; i++)
@@ -40,14 +38,10 @@ namespace Code.Scripts.Systems.Dungeons
                 allOffsets.Add(roomCells
                     .Where((t, j) => i != j)
                     .Select(t => t - roomCells[i]).ToArray());
-            }
+            } 
             
-            computedShapeIndices = allOffsets
-                .Select(l => new SerializableListHolder<int>(
-                    l.Select(v => v.x - v.y * 10)
-                        .ToList()
-                    )
-                ).ToList();
+            computedShapeOffsets = allOffsets
+                .Select(l => new SerializableListHolder<Vector2Int>(l.Select(v => new Vector2Int(v.x, -v.y)).ToList())).ToList();
             
         } 
     }

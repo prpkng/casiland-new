@@ -28,7 +28,7 @@ namespace Code.Scripts.Systems.Dungeons
 
         [SerializeField] private float cellSize = 1f;
 
-        private readonly Queue<int> _cellQueue = new();
+        private readonly Queue<Vector2Int> _randomWalkQueue = new();
         private List<int> _endRooms = new();
         private List<int> _largeRoomIndices = new();
 
@@ -44,6 +44,8 @@ namespace Code.Scripts.Systems.Dungeons
                 seed = Random.Range(0, 100000);
                 StartGeneration();
             }
+            if (Keyboard.current.rKey.wasPressedThisFrame)
+                StartGeneration();
         }
 
 
@@ -61,13 +63,13 @@ namespace Code.Scripts.Systems.Dungeons
             dungeonPlan = new();
 
             _endRooms.Clear();
-            _cellQueue.Clear();
+            _randomWalkQueue.Clear();
             _largeRoomIndices.Clear();
 
 
             _floorPlanCount = 0;
 
-            VisitCell(45);
+            VisitCell(new (5, 4));
 
             GenerateDungeon();
         }
@@ -75,24 +77,22 @@ namespace Code.Scripts.Systems.Dungeons
         private void GenerateDungeon()
         {
             // Random walk algorithm
-            while (_cellQueue.Count > 0)
+            while (_randomWalkQueue.Count > 0)
             {
-                int index = _cellQueue.Dequeue();
-                int x = index % 10;
-                var room = dungeonPlan.rooms[dungeonPlan.occupancyGrid[index]];
+                var pos = _randomWalkQueue.Dequeue();
+                var room = dungeonPlan.rooms[dungeonPlan.occupancyGrid[pos.x, pos.y]];
 
                 bool created = false;
 
-                if (x > 1) created |= VisitCell(index - 1);
-                if (x < 9) created |= VisitCell(index + 1);
-                if (index > 20) created |= VisitCell(index - 10);
-                if (index < 70) created |= VisitCell(index + 10);
+                if (pos.x > 1) created |= VisitCell(pos + Vector2Int.left);
+                if (pos.x < 9) created |= VisitCell(pos + Vector2Int.right);
+                if (pos.y > 2) created |= VisitCell(pos + Vector2Int.down);
+                if (pos.y < 7) created |= VisitCell(pos + Vector2Int.up);
 
-                if (!created)
-                {
-                    room.isEndRoom = true;
-                    _endRooms.Add(index);
-                }
+                if (created) continue;
+                
+                room.isEndRoom = true;
+                _endRooms.Add(DungeonGrid.ToIndex(pos));
             }
 
             if (_floorPlanCount < minRooms)
@@ -147,33 +147,42 @@ namespace Code.Scripts.Systems.Dungeons
                 + grid.Hasi(index + 1);
         }
 
-        private bool VisitCell(int index)
+        private int GetNeighborCount(Vector2Int pos)
         {
-            if (dungeonPlan.occupancyGrid[index] != -1 || GetNeighborCount(index) > 1 || _floorPlanCount > maxRooms ||
+            var grid = dungeonPlan.occupancyGrid;
+            return grid.Hasi(pos + Vector2Int.down)
+                   + grid.Hasi(pos + Vector2Int.left)
+                   + grid.Hasi(pos + Vector2Int.up)
+                   + grid.Hasi(pos + Vector2Int.right);
+        }
+
+        private bool VisitCell(Vector2Int cell)
+        {
+            if (dungeonPlan.occupancyGrid[cell] != -1 || GetNeighborCount(cell) > 1 || _floorPlanCount > maxRooms ||
                 _rng.NextFloat() < 0.5f)
                 return false;
 
             // Try to create a large room if beyond random threshold
             if (_rng.NextFloat() < largeRoomCreationChance
-                && index != 45
-                && TryCreateLargeRoom(index)) // Not centered
+                && cell.x != 5 && cell.y != 4 // Not center cell
+                && TryCreateLargeRoom(cell)) 
                 return true;
 
-            _cellQueue.Enqueue(index);
-            AddRoomPlan(index);
+            _randomWalkQueue.Enqueue(cell);
+            AddRoomPlan(cell);
 
             return true;
         }
 
-        private bool TryCreateLargeRoom(int index)
+        private bool TryCreateLargeRoom(Vector2Int pos)
         {
             foreach (var shape in largeRoomShapes
                          .OrderBy(_ =>
                              _rng.NextFloat())) // shuffle the list so we don't spawn the same rooms every time
             {
-                for (int i = 0; i < shape.computedShapeIndices.Count; i++)
+                for (int i = 0; i < shape.computedShapeOffsets.Count; i++)
                 {
-                    if (TryPlaceLargeRoom(index, shape, i))
+                    if (TryPlaceLargeRoom(pos, shape, i))
                         return true;
                 }
             }
@@ -181,52 +190,57 @@ namespace Code.Scripts.Systems.Dungeons
             return false;
         }
 
-        private bool TryPlaceLargeRoom(int origin, LargeRoomShape roomShape, int variationIndex)
+        private bool TryPlaceLargeRoom(Vector2Int origin, LargeRoomShape roomShape, int variationIndex)
         {
-            var offsets = roomShape.computedShapeIndices[variationIndex].list;
-            var currentRoomIndices = new List<int>() { origin };
-            foreach (int offset in offsets)
+            var offsets = roomShape.computedShapeOffsets[variationIndex].list;
+            var currentRoomPositions = new List<Vector2Int>() { origin };
+            foreach (var offset in offsets)
             {
-                int currentCheckingIndex = origin + offset;
+                var currentCheckingPos = origin + offset;
 
-                if (currentCheckingIndex < 10 || currentCheckingIndex + 10 >= DungeonGrid.GridSizeSqr)
+                if (currentCheckingPos.x is < 0 or >= DungeonGrid.GridSize)
                     return false;
-                if (dungeonPlan.occupancyGrid[currentCheckingIndex] != -1)
+                if (currentCheckingPos.y is < 1 or > DungeonGrid.GridSize)
+                    return false;
+                if (dungeonPlan.occupancyGrid[currentCheckingPos.x, currentCheckingPos.y] != -1)
                     return false;
 
-                if (currentCheckingIndex == origin) continue;
-                if (currentCheckingIndex % 10 == 0) continue;
+                if (currentCheckingPos == origin) continue;
+                if (currentCheckingPos.x == 0) continue;
 
-                currentRoomIndices.Add(currentCheckingIndex);
+                currentRoomPositions.Add(currentCheckingPos);
             }
 
-            if (currentRoomIndices.Count == 1) return false;
-            if (currentRoomIndices.Count != roomShape.roomCells.Length) return false;
+            if (currentRoomPositions.Count == 1) return false;
+            if (currentRoomPositions.Count != roomShape.roomCells.Length) return false;
 
-            foreach (int index in currentRoomIndices)
+            foreach (var pos in currentRoomPositions)
+                _randomWalkQueue.Enqueue(pos);
+            
+            var indices = currentRoomPositions.Select(DungeonGrid.ToIndex).ToArray();
+            foreach (int index in indices)
             {
-                _cellQueue.Enqueue(index);
                 _largeRoomIndices.Add(index);
             }
 
-            var plan = AddRoomPlan(currentRoomIndices.ToArray());
+            var plan = AddRoomPlan(currentRoomPositions.ToArray());
             plan.isLargeRoom = true;
             plan.alternativeRoomShape = roomShape;
             return true;
         }
 
 
-        private RoomPlan AddRoomPlan(params int[] roomIndices)
+        private RoomPlan AddRoomPlan(params Vector2Int[] roomCells)
         {
-            _floorPlanCount += roomIndices.Length;
+            _floorPlanCount += roomCells.Length;
             var plan = new RoomPlan();
             int count = dungeonPlan.rooms.Count;
-            foreach (int index in roomIndices)
-                dungeonPlan.occupancyGrid[index] = count;
+            foreach (var pos in roomCells)
+                dungeonPlan.occupancyGrid[pos.x, pos.y] = count;
             dungeonPlan.rooms.Add(plan);
             
             
-            var positions = roomIndices.OrderBy(i => i).Select(index => new Vector2Int(index % 10, index / 10)).ToArray();
+            var positions = roomCells.OrderBy(DungeonGrid.ToIndex).ToArray();
             plan.roomPosition = positions[0];
             plan.roomCells = positions;
             

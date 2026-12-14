@@ -37,7 +37,7 @@ namespace Systems.Dungeons
         {
             var pos = new Vector2(room.roomPosition.x * cellSize, -room.roomPosition.y * cellSize);
             var newCell = Instantiate(cellPrefab, transform).GetComponent<Cell>();
-
+            newCell.roomPlan = room;
             if (room.roomType != RoomType.Normal)
                 newCell.SetSpecialRoomIcon(room.roomType switch
                 {
